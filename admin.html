@@ -752,7 +752,7 @@
 
           <br>
 
-          ✨ Preview માં Shivam નો fixed studio background અને logo આપમેળે લાગશે.
+          ✨ Preview માં logo પહેલેથી જ સામેલ હોય એવો fixed Shivam studio background લાગશે.
 
           <br>
 
@@ -1625,9 +1625,6 @@ async function createBrandedProductBlob(productFile) {
   const background =
     await loadComposerImage("download.png");
 
-  const logo =
-    await loadComposerImage("download%20(1).png");
-
   const productURL =
     URL.createObjectURL(productFile);
 
@@ -1748,20 +1745,6 @@ async function createBrandedProductBlob(productFile) {
   context.shadowOffsetY = 0;
 
 
-  // Add the supplied original Shivam logo at the top-left.
-  const logoWidth = 245;
-  const logoHeight =
-    logo.height * (logoWidth / logo.width);
-
-  context.drawImage(
-    logo,
-    42,
-    38,
-    logoWidth,
-    logoHeight
-  );
-
-
   return await new Promise(function(resolve, reject) {
 
     canvas.toBlob(
@@ -1847,7 +1830,7 @@ document
 
     showMessage(
       "productMessage",
-      "⏳ Background અને logo સાથે preview બની રહ્યું છે...",
+      "⏳ Shivam studio background સાથે preview બની રહ્યું છે...",
       "info"
     );
 
@@ -2279,7 +2262,7 @@ async function saveProduct() {
       document.getElementById(
         "progressText"
       ).textContent =
-        "🎨 Applying Shivam background and logo...";
+        "🎨 Applying Shivam studio background...";
 
 
       const brandedBlob =
