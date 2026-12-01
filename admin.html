@@ -1646,6 +1646,38 @@ async function createBrandedProductBlob(productFile) {
   }
 
 
+  // Verify that the uploaded PNG actually contains transparent pixels.
+  // A small sample keeps this check fast on mobile devices.
+  const alphaCheckCanvas = document.createElement("canvas");
+  alphaCheckCanvas.width = 100;
+  alphaCheckCanvas.height = 100;
+
+  const alphaCheckContext = alphaCheckCanvas.getContext("2d", {
+    willReadFrequently: true
+  });
+
+  if (!alphaCheckContext) {
+    throw new Error("PNG transparency check શરૂ થઈ શક્યો નથી.");
+  }
+
+  alphaCheckContext.clearRect(0, 0, 100, 100);
+  alphaCheckContext.drawImage(product, 0, 0, 100, 100);
+
+  const alphaPixels = alphaCheckContext.getImageData(0, 0, 100, 100).data;
+  let transparentSamples = 0;
+
+  for (let i = 3; i < alphaPixels.length; i += 4) {
+    if (alphaPixels[i] < 250) {
+      transparentSamples++;
+    }
+  }
+
+  if (transparentSamples < 10) {
+    throw new Error(
+      "આ PNG માં transparent background મળ્યો નથી. પહેલાં ફોટાનું background દૂર કરીને ફરી પસંદ કરો."
+    );
+  }
+
   const canvas =
     document.createElement("canvas");
 
