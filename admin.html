@@ -1014,6 +1014,7 @@ let editingProductId = null;
 let editingOldImage = "";
 
 let editingOldImageName = "";
+let previewObjectURL = "";
 
 
 /* =====================================================
@@ -1806,11 +1807,7 @@ document
     }
 
 
-    const allowed = [
-      "image/jpeg",
-      "image/png",
-      "image/webp"
-    ];
+    const allowed = ["image/png"];
 
     if (!allowed.includes(file.type)) {
 
@@ -1859,8 +1856,9 @@ document
       const brandedBlob =
         await createBrandedProductBlob(file);
 
-      image.src =
-        URL.createObjectURL(brandedBlob);
+      if (previewObjectURL) URL.revokeObjectURL(previewObjectURL);
+      previewObjectURL = URL.createObjectURL(brandedBlob);
+      image.src = previewObjectURL;
 
       image.alt =
         "Shivam Imitation branded product preview";
@@ -2087,27 +2085,35 @@ async function deleteImageFromGitHub(
 function fillProductSuggestions() {
 
   const category = document.getElementById("productCategory").value;
-
-  if (!category) return;
+  if (!category || editingProductId) return;
 
   const nameInput = document.getElementById("productName");
   const descriptionInput = document.getElementById("productDescription");
+  const suggestedName = "Premium " + category;
+  const suggestedDescription =
+    "Elegant " + category +
+    " from Shivam Imitation. A beautiful choice for festive occasions, functions and everyday style.";
 
-  if (!nameInput.value.trim()) {
-    nameInput.value = "Premium " + category;
+  if (!nameInput.value.trim() || nameInput.dataset.autoFilled === "true") {
+    nameInput.value = suggestedName;
+    nameInput.dataset.autoFilled = "true";
   }
 
-  if (!descriptionInput.value.trim()) {
-    descriptionInput.value =
-      "Elegant " + category +
-      " from Shivam Imitation. A beautiful choice for festive occasions, functions and everyday style.";
+  if (!descriptionInput.value.trim() || descriptionInput.dataset.autoFilled === "true") {
+    descriptionInput.value = suggestedDescription;
+    descriptionInput.dataset.autoFilled = "true";
   }
 
 }
 
-document
-  .getElementById("productCategory")
-  .addEventListener("change", fillProductSuggestions);
+// Preserve manually edited text; refresh only values that were auto-filled.
+document.getElementById("productName").addEventListener("input", function() {
+  this.dataset.autoFilled = "false";
+});
+document.getElementById("productDescription").addEventListener("input", function() {
+  this.dataset.autoFilled = "false";
+});
+document.getElementById("productCategory").addEventListener("change", fillProductSuggestions);
 
 
 /* =====================================================
@@ -3168,6 +3174,7 @@ function resetForm() {
     "productName"
   ).value =
     "";
+  document.getElementById("productName").dataset.autoFilled = "false";
 
 
   document.getElementById(
@@ -3186,6 +3193,7 @@ function resetForm() {
     "productDescription"
   ).value =
     "";
+  document.getElementById("productDescription").dataset.autoFilled = "false";
 
 
   document.getElementById(
@@ -3198,6 +3206,10 @@ function resetForm() {
     "imagePreview"
   ).style.display =
     "none";
+  if (previewObjectURL) {
+    URL.revokeObjectURL(previewObjectURL);
+    previewObjectURL = "";
+  }
 
 
   document.getElementById(
