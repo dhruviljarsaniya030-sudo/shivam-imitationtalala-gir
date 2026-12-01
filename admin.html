@@ -2080,6 +2080,37 @@ async function deleteImageFromGitHub(
 
 
 /* =====================================================
+   BASIC FREE PRODUCT DETAIL SUGGESTIONS
+   This uses the selected category, not AI image recognition.
+   ===================================================== */
+
+function fillProductSuggestions() {
+
+  const category = document.getElementById("productCategory").value;
+
+  if (!category) return;
+
+  const nameInput = document.getElementById("productName");
+  const descriptionInput = document.getElementById("productDescription");
+
+  if (!nameInput.value.trim()) {
+    nameInput.value = "Premium " + category;
+  }
+
+  if (!descriptionInput.value.trim()) {
+    descriptionInput.value =
+      "Elegant " + category +
+      " from Shivam Imitation. A beautiful choice for festive occasions, functions and everyday style.";
+  }
+
+}
+
+document
+  .getElementById("productCategory")
+  .addEventListener("change", fillProductSuggestions);
+
+
+/* =====================================================
    SAVE PRODUCT
    ===================================================== */
 
@@ -2138,15 +2169,13 @@ async function saveProduct() {
 
 
   if (
-    !name ||
     !priceText ||
-    !category ||
-    !description
+    !category
   ) {
 
     showMessage(
       "productMessage",
-      "⚠️ Please fill all product details.",
+      "⚠️ Please enter price and select a category.",
       "error"
     );
 
@@ -2318,10 +2347,18 @@ async function saveProduct() {
        PRODUCT DATA
        ================================================= */
 
+    const suggestedName =
+      name || "Premium " + category;
+
+    const suggestedDescription =
+      description ||
+      "Elegant " + category +
+      " from Shivam Imitation. A beautiful choice for festive occasions, functions and everyday style.";
+
     const productData = {
 
       name:
-        name,
+        suggestedName,
 
       price:
         price,
@@ -2330,7 +2367,7 @@ async function saveProduct() {
         category,
 
       description:
-        description,
+        suggestedDescription,
 
       image:
         imageURL,
