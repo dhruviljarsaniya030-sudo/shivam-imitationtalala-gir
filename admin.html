@@ -748,15 +748,19 @@
 
         <div class="small">
 
-          📷 Add Product વખતે image પસંદ કરો.
+          📷 Product નો background-removed transparent PNG પસંદ કરો.
+
+          <br>
+
+          ✨ Preview માં Shivam નો fixed studio background અને logo આપમેળે લાગશે.
+
+          <br>
+
+          ⚠️ Product ફોટામાં જૂનો background હશે તો તે આપમેળે દૂર નહીં થાય. પહેલાં transparent PNG બનાવો.
 
           <br>
 
           ✏️ Edit વખતે image બદલવી હોય તો જ નવી image પસંદ કરો.
-
-          <br>
-
-          🗑️ Delete કરવાથી Firebase product અને GitHub image delete કરવાનો પ્રયાસ થશે.
 
           <br>
 
@@ -780,10 +784,14 @@
         class="preview"
       >
 
+        <div class="small" style="color:#f3d77b;margin-bottom:10px;">
+          ✨ Final branded product preview
+        </div>
+
         <img
           id="previewImage"
           src=""
-          alt="Product Preview"
+          alt="Shivam Imitation branded product preview"
         >
 
       </div>
@@ -1586,110 +1594,266 @@ async function findNextProductNumber() {
 
 
 /* =====================================================
+   SHIVAM PRODUCT PHOTO COMPOSER
+   Product source must be a transparent PNG.
+   ===================================================== */
+
+function loadComposerImage(source) {
+
+  return new Promise(function(resolve, reject) {
+
+    const image = new Image();
+
+    image.onload = function() {
+      resolve(image);
+    };
+
+    image.onerror = function() {
+      reject(new Error("Background, logo અથવા product image load થઈ નથી."));
+    };
+
+    image.src = source;
+
+  });
+
+}
+
+
+async function createBrandedProductBlob(productFile) {
+
+  const background =
+    await loadComposerImage("product-background.png");
+
+  const logo =
+    await loadComposerImage("shivam-logo.png");
+
+  const productURL =
+    URL.createObjectURL(productFile);
+
+  let product;
+
+  try {
+
+    product =
+      await loadComposerImage(productURL);
+
+  }
+
+  finally {
+
+    URL.revokeObjectURL(productURL);
+
+  }
+
+
+  const canvas =
+    document.createElement("canvas");
+
+  canvas.width = 1000;
+  canvas.height = 1000;
+
+  const context =
+    canvas.getContext("2d");
+
+  if (!context) {
+    throw new Error("Photo editor શરૂ થઈ શક્યો નથી.");
+  }
+
+
+  // Fill the full square with the fixed studio background.
+  const scale =
+    Math.max(
+      canvas.width / background.width,
+      canvas.height / background.height
+    );
+
+  const bgWidth =
+    background.width * scale;
+
+  const bgHeight =
+    background.height * scale;
+
+  context.drawImage(
+    background,
+    (canvas.width - bgWidth) / 2,
+    (canvas.height - bgHeight) / 2,
+    bgWidth,
+    bgHeight
+  );
+
+
+  // Place the transparent jewellery cutout in the central display area.
+  const maxProductWidth = 690;
+  const maxProductHeight = 735;
+
+  const productScale =
+    Math.min(
+      maxProductWidth / product.width,
+      maxProductHeight / product.height
+    );
+
+  const productWidth =
+    product.width * productScale;
+
+  const productHeight =
+    product.height * productScale;
+
+  context.shadowColor = "rgba(0,0,0,0.28)";
+  context.shadowBlur = 18;
+  context.shadowOffsetY = 8;
+
+  context.drawImage(
+    product,
+    (canvas.width - productWidth) / 2,
+    170 + (maxProductHeight - productHeight) / 2,
+    productWidth,
+    productHeight
+  );
+
+  context.shadowColor = "transparent";
+  context.shadowBlur = 0;
+  context.shadowOffsetY = 0;
+
+
+  // Add the supplied original Shivam logo at the top-left.
+  const logoWidth = 245;
+  const logoHeight =
+    logo.height * (logoWidth / logo.width);
+
+  context.drawImage(
+    logo,
+    42,
+    38,
+    logoWidth,
+    logoHeight
+  );
+
+
+  return await new Promise(function(resolve, reject) {
+
+    canvas.toBlob(
+      function(blob) {
+
+        if (!blob) {
+          reject(new Error("Final product image બનાવી શકાઈ નથી."));
+          return;
+        }
+
+        resolve(blob);
+
+      },
+      "image/jpeg",
+      0.94
+    );
+
+  });
+
+}
+
+
+/* =====================================================
    IMAGE PREVIEW
    ===================================================== */
 
 document
-  .getElementById(
-    "productImage"
-  )
-  .addEventListener(
-    "change",
-    function() {
+  .getElementById("productImage")
+  .addEventListener("change", async function() {
 
-      const file =
-        this.files[0];
+    const file = this.files[0];
 
+    const preview =
+      document.getElementById("imagePreview");
 
-      const preview =
-        document.getElementById(
-          "imagePreview"
-        );
+    const image =
+      document.getElementById("previewImage");
 
 
-      const image =
-        document.getElementById(
-          "previewImage"
-        );
+    if (!file) {
+      preview.style.display = "none";
+      return;
+    }
 
 
-      if (!file) {
+    const allowed = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
 
-        preview.style.display =
-          "none";
+    if (!allowed.includes(file.type)) {
 
-        return;
+      this.value = "";
+      preview.style.display = "none";
 
-      }
+      showMessage(
+        "productMessage",
+        "❌ JPG, PNG or WEBP only.",
+        "error"
+      );
 
-
-      const allowed = [
-
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-
-      ];
-
-
-      if (
-        !allowed.includes(
-          file.type
-        )
-      ) {
-
-        this.value =
-          "";
-
-        preview.style.display =
-          "none";
-
-
-        showMessage(
-          "productMessage",
-          "❌ JPG, PNG or WEBP only.",
-          "error"
-        );
-
-        return;
-
-      }
-
-
-      if (
-        file.size >
-        5 * 1024 * 1024
-      ) {
-
-        this.value =
-          "";
-
-        preview.style.display =
-          "none";
-
-
-        showMessage(
-          "productMessage",
-          "❌ Image must be smaller than 5 MB.",
-          "error"
-        );
-
-        return;
-
-      }
-
-
-      image.src =
-        URL.createObjectURL(
-          file
-        );
-
-
-      preview.style.display =
-        "block";
+      return;
 
     }
-  );
+
+
+    if (file.size > 5 * 1024 * 1024) {
+
+      this.value = "";
+      preview.style.display = "none";
+
+      showMessage(
+        "productMessage",
+        "❌ Image must be smaller than 5 MB.",
+        "error"
+      );
+
+      return;
+
+    }
+
+
+    preview.style.display = "block";
+    image.alt = "Preparing branded preview...";
+    image.src = "";
+
+    showMessage(
+      "productMessage",
+      "⏳ Background અને logo સાથે preview બની રહ્યું છે...",
+      "info"
+    );
+
+    try {
+
+      const brandedBlob =
+        await createBrandedProductBlob(file);
+
+      image.src =
+        URL.createObjectURL(brandedBlob);
+
+      image.alt =
+        "Shivam Imitation branded product preview";
+
+      showMessage(
+        "productMessage",
+        "✅ Preview તૈયાર છે. Product નો background transparent હોવો જરૂરી છે.",
+        "success"
+      );
+
+    }
+
+    catch(error) {
+
+      preview.style.display = "none";
+
+      showMessage(
+        "productMessage",
+        "❌ " + error.message,
+        "error"
+      );
+
+    }
+
+  });
 
 
 /* =====================================================
@@ -1931,7 +2095,7 @@ async function saveProduct() {
     );
 
 
-  const file =
+  let file =
     imageInput.files[0];
 
 
@@ -2048,7 +2212,24 @@ async function saveProduct() {
       document.getElementById(
         "progressText"
       ).textContent =
-        "📷 Uploading image to GitHub...";
+        "🎨 Applying Shivam background and logo...";
+
+
+      const brandedBlob =
+        await createBrandedProductBlob(file);
+
+      file =
+        new File(
+          [brandedBlob],
+          "shivam-product.jpg",
+          { type: "image/jpeg" }
+        );
+
+
+      document.getElementById(
+        "progressText"
+      ).textContent =
+        "📷 Uploading branded image to GitHub...";
 
 
       const result =
