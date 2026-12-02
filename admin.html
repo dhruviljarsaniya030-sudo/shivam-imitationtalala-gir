@@ -1620,10 +1620,37 @@ function loadComposerImage(source) {
 }
 
 
-async function createBrandedProductBlob(productFile) {
+const NECKLACE_BACKGROUND_CATEGORIES = new Set([
+  "Long Necklace",
+  "Short Necklace",
+  "Necklace Set",
+  "Bridal Necklace",
+  "AD Necklace",
+  "Pendant Set",
+  "Mangalsutra",
+  "Bridal Jewellery Set",
+  "Tanmaniya",
+  "Chain",
+  "Mala"
+]);
+
+// Other categories will use their own background files once the owner supplies them.
+const CATEGORY_BACKGROUNDS = Object.fromEntries(
+  [...NECKLACE_BACKGROUND_CATEGORIES].map(category => [category, "download.png"])
+);
+
+function getCategoryBackground(category) {
+  const backgroundFile = CATEGORY_BACKGROUNDS[category];
+  if (!backgroundFile) {
+    throw new Error("આ કેટેગરીનું background હજી સેટ નથી. તમે આ કેટેગરીનું background આપશો પછી તેને અહીં જોડશું.");
+  }
+  return backgroundFile;
+}
+
+async function createBrandedProductBlob(productFile, category) {
 
   const background =
-    await loadComposerImage("download.png");
+    await loadComposerImage(getCategoryBackground(category));
 
   const productURL =
     URL.createObjectURL(productFile);
@@ -1772,6 +1799,15 @@ async function createBrandedProductBlob(productFile) {
    ===================================================== */
 
 document
+  .getElementById("productCategory")
+  .addEventListener("change", function() {
+    const imageInput = document.getElementById("productImage");
+    if (imageInput.files && imageInput.files[0]) {
+      imageInput.dispatchEvent(new Event("change"));
+    }
+  });
+
+document
   .getElementById("productImage")
   .addEventListener("change", async function() {
 
@@ -1786,6 +1822,13 @@ document
 
     if (!file) {
       preview.style.display = "none";
+      return;
+    }
+
+    const selectedCategory = document.getElementById("productCategory").value;
+    if (!selectedCategory) {
+      preview.style.display = "none";
+      showMessage("productMessage", "પહેલાં Category પસંદ કરો, પછી યોગ્ય background સાથે preview આવશે.", "info");
       return;
     }
 
@@ -1837,7 +1880,7 @@ document
     try {
 
       const brandedBlob =
-        await createBrandedProductBlob(file);
+        await createBrandedProductBlob(file, document.getElementById("productCategory").value);
 
       if (previewObjectURL) URL.revokeObjectURL(previewObjectURL);
       previewObjectURL = URL.createObjectURL(brandedBlob);
@@ -2266,7 +2309,7 @@ async function saveProduct() {
 
 
       const brandedBlob =
-        await createBrandedProductBlob(file);
+        await createBrandedProductBlob(file, category);
 
       file =
         new File(
