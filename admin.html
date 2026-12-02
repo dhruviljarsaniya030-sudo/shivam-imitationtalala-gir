@@ -1639,6 +1639,10 @@ const CATEGORY_BACKGROUNDS = Object.fromEntries(
   [...NECKLACE_BACKGROUND_CATEGORIES].map(category => [category, "download.png"])
 );
 
+// Emerald green + gold ring display background: only these two categories.
+CATEGORY_BACKGROUNDS["Finger Ring"] = "ring-background.webp";
+CATEGORY_BACKGROUNDS["Adjustable Ring"] = "ring-background.webp";
+
 function getCategoryBackground(category) {
   const backgroundFile = CATEGORY_BACKGROUNDS[category];
   if (!backgroundFile) {
