@@ -1634,6 +1634,9 @@ const NECKLACE_BACKGROUND_CATEGORIES = new Set([
   "Mala"
 ]);
 
+// Loket uses the same premium background as the 11 necklace categories.
+NECKLACE_BACKGROUND_CATEGORIES.add("Loket");
+
 // Other categories will use their own background files once the owner supplies them.
 const CATEGORY_BACKGROUNDS = Object.fromEntries(
   [...NECKLACE_BACKGROUND_CATEGORIES].map(category => [category, "download.png"])
