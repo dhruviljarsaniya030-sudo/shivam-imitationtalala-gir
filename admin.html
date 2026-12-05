@@ -760,7 +760,10 @@
 
           <br>
 
-          Edit વખતે image બદલવી હોય તો જ નવી image પસંદ કરો.
+          ✏️ Edit વખતે image બદલવી હોય તો જ નવી image પસંદ કરો.
+
+          <br>
+
           Maximum size: 5 MB.
 
         </div>
@@ -904,6 +907,694 @@
 <script type="module">
 
 /* =====================================================
+   FIREBASE IMPORTS
+   ===================================================== */
+
+import {
+  initializeApp
+}
+from
+"https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut,
+  setPersistence,
+  browserLocalPersistence
+}
+from
+"https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  updateDoc,
+  deleteDoc,
+  serverTimestamp
+}
+from
+"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+
+/* =====================================================
+   FIREBASE CONFIG
+   ===================================================== */
+
+const firebaseConfig = {
+
+  apiKey:
+    "AIzaSyDEbDU7EnS8f0k5o6nRSxGSl-X7k9Uz2A4",
+
+  authDomain:
+    "shivam-imitation.firebaseapp.com",
+
+  projectId:
+    "shivam-imitation",
+
+  storageBucket:
+    "shivam-imitation.firebasestorage.app",
+
+  messagingSenderId:
+    "625171137884",
+
+  appId:
+    "1:625171137884:web:d1928af5e11fad077e6d99",
+
+  measurementId:
+    "G-ER1ETZSLPD"
+
+};
+
+
+/* =====================================================
+   CLOUDFLARE WORKER URL
+   ===================================================== */
+
+const WORKER_URL =
+"https://shivam-image-upload-api.dhruviljarsaniya030.workers.dev";
+
+
+/* =====================================================
+   ADMIN EMAIL
+   ===================================================== */
+
+const ADMIN_EMAIL =
+"dhruviljarsaniya030@gmail.com";
+
+
+/* =====================================================
+   INITIALIZE FIREBASE
+   ===================================================== */
+
+const app =
+initializeApp(firebaseConfig);
+
+
+const auth =
+getAuth(app);
+
+
+const db =
+getFirestore(app);
+
+
+/* =====================================================
+   EDIT STATE
+   ===================================================== */
+
+let editingProductId = null;
+
+let editingOldImage = "";
+
+let editingOldImageName = "";
+let previewObjectURL = "";
+
+
+/* =====================================================
+   MESSAGE FUNCTION
+   ===================================================== */
+
+function showMessage(
+  id,
+  text,
+  type
+) {
+
+  const el =
+    document.getElementById(id);
+
+  if (!el) return;
+
+  el.textContent =
+    text;
+
+  el.className =
+    "message " + type;
+}
+
+
+/* =====================================================
+   CLEAR MESSAGE
+   ===================================================== */
+
+function clearMessage(id) {
+
+  const el =
+    document.getElementById(id);
+
+  if (!el) return;
+
+  el.textContent =
+    "";
+
+  el.className =
+    "message";
+
+}
+
+
+/* =====================================================
+   FIREBASE PERSISTENCE
+   IMPORTANT FOR MOBILE LOGIN
+   ===================================================== */
+
+async function setupAuthPersistence() {
+
+  try {
+
+    await setPersistence(
+      auth,
+      browserLocalPersistence
+    );
+
+    console.log(
+      "Firebase Auth persistence enabled."
+    );
+
+  }
+
+  catch(error) {
+
+    console.warn(
+      "Auth persistence could not be enabled:",
+      error
+    );
+
+  }
+
+}
+
+
+/* =====================================================
+   LOGIN
+   ===================================================== */
+
+async function loginAdmin() {
+
+  const emailInput =
+    document.getElementById(
+      "loginEmail"
+    );
+
+  const passwordInput =
+    document.getElementById(
+      "loginPassword"
+    );
+
+  const button =
+    document.getElementById(
+      "loginButton"
+    );
+
+
+  const email =
+    emailInput.value
+      .trim()
+      .toLowerCase();
+
+
+  const password =
+    passwordInput.value;
+
+
+  clearMessage(
+    "loginMessage"
+  );
+
+
+  if (!email || !password) {
+
+    showMessage(
+      "loginMessage",
+      "Please enter email and password.",
+      "error"
+    );
+
+    return;
+  }
+
+
+  if (
+    email !==
+    ADMIN_EMAIL.toLowerCase()
+  ) {
+
+    showMessage(
+      "loginMessage",
+      "This email is not authorized.",
+      "error"
+    );
+
+    return;
+  }
+
+
+  try {
+
+    button.disabled =
+      true;
+
+    button.textContent =
+      "Logging in...";
+
+
+    /*
+      IMPORTANT:
+      Mobile browser માટે persistence
+      login પહેલા set કરવામાં આવે છે.
+    */
+
+    await setPersistence(
+      auth,
+      browserLocalPersistence
+    );
+
+
+    await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+
+    showMessage(
+      "loginMessage",
+      "✅ Login successful. Opening admin panel...",
+      "success"
+    );
+
+
+  }
+
+  catch(error) {
+
+    console.error(
+      "LOGIN ERROR:",
+      error
+    );
+
+
+    let message =
+      "Login failed.";
+
+
+    switch(error.code) {
+
+      case "auth/invalid-credential":
+
+        message =
+          "❌ Email અથવા password ખોટો છે.";
+
+        break;
+
+
+      case "auth/invalid-email":
+
+        message =
+          "❌ Please enter a valid email address.";
+
+        break;
+
+
+      case "auth/user-disabled":
+
+        message =
+          "❌ આ admin account disabled છે.";
+
+        break;
+
+
+      case "auth/too-many-requests":
+
+        message =
+          "⚠️ ઘણા login attempts થયા છે. થોડા સમય પછી ફરી પ્રયાસ કરો.";
+
+        break;
+
+
+      case "auth/network-request-failed":
+
+        message =
+          "❌ Internet connection problem. Mobile data/Wi-Fi check કરો.";
+
+        break;
+
+
+      case "auth/operation-not-allowed":
+
+        message =
+          "❌ Firebase Email/Password Login enabled નથી.";
+
+        break;
+
+
+      case "auth/user-not-found":
+
+        message =
+          "❌ Admin account મળ્યું નથી.";
+
+        break;
+
+
+      case "auth/wrong-password":
+
+        message =
+          "❌ Password ખોટો છે.";
+
+        break;
+
+
+      default:
+
+        message =
+          "❌ " +
+          (
+            error.message ||
+            "Login failed."
+          );
+
+    }
+
+
+    showMessage(
+      "loginMessage",
+      message,
+      "error"
+    );
+
+  }
+
+  finally {
+
+    button.disabled =
+      false;
+
+    button.textContent =
+      "🔐 Login";
+
+  }
+
+}
+
+
+/* =====================================================
+   MAKE LOGIN AVAILABLE
+   ===================================================== */
+
+window.loginAdmin =
+loginAdmin;
+
+
+/* =====================================================
+   ENTER KEY LOGIN
+   MOBILE + DESKTOP
+   ===================================================== */
+
+document
+  .getElementById("loginEmail")
+  .addEventListener(
+    "keydown",
+    function(event) {
+
+      if (
+        event.key ===
+        "Enter"
+      ) {
+
+        event.preventDefault();
+
+        document
+          .getElementById(
+            "loginPassword"
+          )
+          .focus();
+
+      }
+
+    }
+  );
+
+
+document
+  .getElementById("loginPassword")
+  .addEventListener(
+    "keydown",
+    function(event) {
+
+      if (
+        event.key ===
+        "Enter"
+      ) {
+
+        event.preventDefault();
+
+        loginAdmin();
+
+      }
+
+    }
+  );
+
+
+document
+  .getElementById("loginButton")
+  .addEventListener(
+    "click",
+    loginAdmin
+  );
+
+
+/* =====================================================
+   AUTH STATE
+   ===================================================== */
+
+onAuthStateChanged(
+  auth,
+  async function(user) {
+
+    const loginPanel =
+      document.getElementById(
+        "loginPanel"
+      );
+
+    const adminPanel =
+      document.getElementById(
+        "adminPanel"
+      );
+
+
+    if (
+      user &&
+      user.email &&
+      user.email.toLowerCase() ===
+      ADMIN_EMAIL.toLowerCase()
+    ) {
+
+      loginPanel.style.display =
+        "none";
+
+      adminPanel.style.display =
+        "block";
+
+
+      try {
+
+        await findNextProductNumber();
+
+        await loadProducts();
+
+      }
+
+      catch(error) {
+
+        console.error(
+          "ADMIN INITIALIZATION ERROR:",
+          error
+        );
+
+      }
+
+    }
+
+    else {
+
+      loginPanel.style.display =
+        "block";
+
+      adminPanel.style.display =
+        "none";
+
+    }
+
+  }
+);
+
+
+/* =====================================================
+   LOGOUT
+   ===================================================== */
+
+async function logoutAdmin() {
+
+  try {
+
+    await signOut(auth);
+
+    document
+      .getElementById(
+        "loginPassword"
+      )
+      .value = "";
+
+    showMessage(
+      "loginMessage",
+      "✅ Logged out successfully.",
+      "success"
+    );
+
+  }
+
+  catch(error) {
+
+    console.error(
+      "LOGOUT ERROR:",
+      error
+    );
+
+    showMessage(
+      "loginMessage",
+      "❌ Logout failed.",
+      "error"
+    );
+
+  }
+
+}
+
+
+window.logoutAdmin =
+logoutAdmin;
+
+
+document
+  .getElementById(
+    "logoutButton"
+  )
+  .addEventListener(
+    "click",
+    logoutAdmin
+  );
+
+
+/* =====================================================
+   FIND NEXT PRODUCT NUMBER
+   ===================================================== */
+
+async function findNextProductNumber() {
+
+  try {
+
+    const snapshot =
+      await getDocs(
+        collection(
+          db,
+          "products"
+        )
+      );
+
+
+    let highest =
+      0;
+
+
+    snapshot.forEach(
+      function(item) {
+
+        const data =
+          item.data();
+
+
+        const imageName =
+          data.imageName || "";
+
+
+        const match =
+          String(imageName).match(
+            /^product-(\d+)\.(jpg|jpeg|png|webp)$/i
+          );
+
+
+        if (match) {
+
+          const number =
+            Number(
+              match[1]
+            );
+
+
+          if (
+            number >
+            highest
+          ) {
+
+            highest =
+              number;
+
+          }
+
+        }
+
+      }
+    );
+
+
+    const next =
+      highest + 1;
+
+
+    window.nextProductNumber =
+      next;
+
+
+    document.getElementById(
+      "nextProductName"
+    ).textContent =
+      "📁 Next image: product-" +
+      next +
+      ".jpg";
+
+  }
+
+  catch(error) {
+
+    console.error(
+      "NEXT NUMBER ERROR:",
+      error
+    );
+
+
+    window.nextProductNumber =
+      1;
+
+
+    document.getElementById(
+      "nextProductName"
+    ).textContent =
+      "📁 Next image: product-1.jpg";
+
+  }
+
+}
+
+
+/* =====================================================
    IMAGE PREVIEW
    Show and upload the exact photo selected by the owner.
    ===================================================== */
@@ -948,6 +1639,109 @@ document
     );
 
   });
+
+
+/* =====================================================
+   CLOUDFLARE WORKER REQUEST
+   ===================================================== */
+
+async function workerRequest(
+  formData
+) {
+
+  let response;
+
+
+  try {
+
+    response =
+      await fetch(
+        WORKER_URL,
+        {
+          method:
+            "POST",
+
+          body:
+            formData,
+
+          mode:
+            "cors",
+
+          cache:
+            "no-store"
+        }
+      );
+
+  }
+
+  catch(error) {
+
+    console.error(
+      "WORKER CONNECTION ERROR:",
+      error
+    );
+
+
+    throw new Error(
+      "Cloudflare Worker સાથે connection થઈ નથી. Internet, Worker URL અને CORS check કરો."
+    );
+
+  }
+
+
+  const responseText =
+    await response.text();
+
+
+  let result;
+
+
+  try {
+
+    result =
+      JSON.parse(
+        responseText
+      );
+
+  }
+
+  catch(error) {
+
+    console.error(
+      "INVALID WORKER RESPONSE:",
+      responseText
+    );
+
+
+    throw new Error(
+      "Cloudflare Worker એ valid JSON response આપ્યો નથી. Worker deployment check કરો."
+    );
+
+  }
+
+
+  if (
+    !response.ok ||
+    !result.success
+  ) {
+
+    console.error(
+      "WORKER RESPONSE ERROR:",
+      result
+    );
+
+
+    throw new Error(
+      result.message ||
+      "Cloudflare Worker operation failed."
+    );
+
+  }
+
+
+  return result;
+
+}
 
 
 /* =====================================================
