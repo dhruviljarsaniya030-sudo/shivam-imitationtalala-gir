@@ -652,7 +652,7 @@
       <div class="hero-slider">
 
         <img
-          src="product-2.jpg" onerror="this.onerror=null;this.src='product-26.jpg';"
+          src="product-2.jpg?v=20261212"
           alt="Premium imitation jewellery collection at Shivam Imitation Talala Gir"
           class="hero-slide active">
 
@@ -1009,10 +1009,9 @@
           class="instagram-card">
 
           <img
-            src="product-26.jpg"
+            src="product-2.jpg?v=20261212"
             alt="Shivam Imitation Jewellery Collection"
-            loading="lazy"
-            onerror="this.onerror=null;this.src='product-2.jpg';">
+            loading="lazy">
 
           <div class="instagram-overlay">
 
@@ -1995,12 +1994,19 @@ Please share more details about this product.`;
 
           container.innerHTML = `
 
-            <div class="category-loading">
+            <a
+              href="collection.html"
+              class="category-card category-featured-fallback"
+              style="background-image:linear-gradient(180deg,rgba(0,39,34,.08),rgba(0,39,34,.96)),url('product-2.jpg?v=20261212');background-color:#003d37;"
+              aria-label="Explore Shivam Imitation jewellery collection">
 
-              Categories will appear
-              when products are added.
+              <div class="category-overlay">
+                <span>SHIVAM IMITATION</span>
+                <h3>Explore Our Jewellery Collection</h3>
+                <p>Necklace Sets • Pendant Sets • Everyday Jewellery</p>
+              </div>
 
-            </div>
+            </a>
 
           `;
 
