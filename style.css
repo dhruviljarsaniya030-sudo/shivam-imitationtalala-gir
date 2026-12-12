@@ -588,6 +588,9 @@ h1 span {
 
 .hero {
 
+  background:
+    linear-gradient(135deg, #003d37, #071b19);
+
   position:
     relative;
 
