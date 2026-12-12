@@ -2132,8 +2132,10 @@ Please share more details about this product.`;
               "category-card";
 
 
+            /* Keep a visible premium fallback if a product image was removed. */
+            card.style.backgroundColor = "#102b27";
             card.style.backgroundImage =
-              "url('" +
+              "linear-gradient(135deg, rgba(0,0,0,.18), rgba(0,0,0,.58)), url('" +
               String(
                 image
               ).replace(
