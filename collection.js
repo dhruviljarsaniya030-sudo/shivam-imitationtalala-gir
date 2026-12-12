@@ -263,7 +263,11 @@ function displayProducts(
           : "Price on request";
 
 
+      const isSoldOut = product.soldOut === true;
+
       card.innerHTML = `
+
+        ${isSoldOut ? '<span class="sold-out-badge" style="position:absolute;top:12px;left:12px;z-index:3;padding:8px 12px;background:#8b1e1e;color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;">SOLD OUT</span>' : ''}
 
         <div class="catalog-product-image">
 
@@ -271,7 +275,7 @@ function displayProducts(
             src="${escapeHTML(product.image || "")}"
             alt="${escapeHTML(product.name || "Shivam Imitation Product")}"
             loading="lazy"
-            onerror="this.style.display='none';"
+            onerror="this.closest('.catalog-product-image').style.display='none';"
           >
 
         </div>
@@ -299,9 +303,10 @@ function displayProducts(
 
             <button
               type="button"
-              class="gold-btn product-view-btn">
+              class="gold-btn product-view-btn"
+              ${isSoldOut ? "disabled" : ""}>
 
-              View Product
+              ${isSoldOut ? "Sold Out" : "View Product"}
 
             </button>
 
@@ -318,7 +323,7 @@ function displayProducts(
         );
 
 
-      if (viewButton) {
+      if (viewButton && !isSoldOut) {
 
         viewButton.addEventListener(
           "click",
