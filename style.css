@@ -2491,3 +2491,104 @@ footer small {
   }
 
 }
+
+
+/* =========================================================
+   SHIVAM 3D SIGNATURE JEWEL
+   Decorative hero animation only — no layout/content changes
+   ========================================================= */
+
+.hero-content {
+  isolation: isolate;
+}
+
+.hero-content::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: 4%;
+  width: clamp(170px, 23vw, 285px);
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  clip-path: polygon(50% 0%, 88% 24%, 100% 62%, 50% 100%, 0% 62%, 12% 24%);
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.82) 0 7%, transparent 7% 100%),
+    conic-gradient(from 18deg at 50% 45%,
+      #fff0b2, #bd8b2d, #fff8d7, #8e641e,
+      #f5d879, #fff3bd, #a97926, #fff0b2);
+  border: 1px solid rgba(255, 230, 160, .9);
+  filter: drop-shadow(0 18px 26px rgba(0,0,0,.48))
+          drop-shadow(0 0 28px rgba(231,189,85,.34));
+  animation: shivamGemFloat 7s ease-in-out infinite,
+             shivamGemTurn 18s linear infinite;
+  pointer-events: none;
+}
+
+.hero-content::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: 1%;
+  width: clamp(230px, 30vw, 365px);
+  height: clamp(78px, 10vw, 118px);
+  border: 2px solid rgba(243, 215, 123, .72);
+  border-left-color: rgba(255,255,255,.8);
+  border-right-color: rgba(201,155,50,.55);
+  border-radius: 50%;
+  box-shadow: 0 0 18px rgba(231,189,85,.22),
+              inset 0 0 16px rgba(231,189,85,.12);
+  transform: translateY(-50%) rotate(-28deg) rotateX(62deg);
+  animation: shivamOrbit 12s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shivamGemFloat {
+  0%, 100% { transform: translateY(-48%) rotateX(10deg) rotateY(-18deg) rotateZ(-5deg); }
+  50% { transform: translateY(-56%) rotateX(-8deg) rotateY(18deg) rotateZ(5deg); }
+}
+
+@keyframes shivamGemTurn {
+  0%, 100% { filter: drop-shadow(0 18px 26px rgba(0,0,0,.48)) drop-shadow(0 0 28px rgba(231,189,85,.34)); }
+  50% { filter: drop-shadow(0 22px 32px rgba(0,0,0,.55)) drop-shadow(0 0 42px rgba(243,215,123,.48)); }
+}
+
+@keyframes shivamOrbit {
+  0%, 100% { transform: translateY(-50%) rotate(-28deg) rotateX(62deg) scale(1); }
+  50% { transform: translateY(-50%) rotate(22deg) rotateX(62deg) scale(1.06); }
+}
+
+@media (max-width: 950px) {
+  .hero-content::before {
+    right: 0;
+    opacity: .58;
+  }
+  .hero-content::after {
+    right: -5%;
+    opacity: .48;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero-content::before {
+    top: 34%;
+    right: -4%;
+    width: 175px;
+    opacity: .32;
+  }
+  .hero-content::after {
+    top: 34%;
+    right: -11%;
+    width: 220px;
+    height: 72px;
+    opacity: .28;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-content::before,
+  .hero-content::after {
+    animation: none;
+  }
+}
