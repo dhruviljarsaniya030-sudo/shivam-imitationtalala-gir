@@ -267,7 +267,7 @@ function displayProducts(
 
       card.innerHTML = `
 
-        ${isSoldOut ? '<span class="sold-out-badge" style="position:absolute;top:12px;left:12px;z-index:3;padding:8px 12px;background:#8b1e1e;color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;">SOLD OUT</span>' : ''}
+        ${isSoldOut ? '<span class="sold-out-badge" style="position:absolute;top:12px;left:12px;z-index:3;padding:8px 12px;background:#8b1e1e;color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;">OUT OF STOCK</span>' : ''}
 
         <div class="catalog-product-image">
 
@@ -306,7 +306,7 @@ function displayProducts(
               class="gold-btn product-view-btn"
               ${isSoldOut ? "disabled" : ""}>
 
-              ${isSoldOut ? "Sold Out" : "View Product"}
+              ${isSoldOut ? "Out of Stock" : "View Product"}
 
             </button>
 
