@@ -628,36 +628,12 @@
           Earrings
         </button>
 
-        <button class="filter-btn" data-category="Finger Ring">
-          Finger Ring
-        </button>
-
-        <button class="filter-btn" data-category="Adjustable Ring">
-          Adjustable Ring
-        </button>
-
         <button class="filter-btn" data-category="Bracelet">
           Bracelet
         </button>
 
-        <button class="filter-btn" data-category="Kada">
-          Kada
-        </button>
-
-        <button class="filter-btn" data-category="Bangles">
-          Bangles
-        </button>
-
         <button class="filter-btn" data-category="Bridal Jewellery Set">
           Bridal Jewellery Set
-        </button>
-
-        <button class="filter-btn" data-category="Bajuband">
-          Bajuband
-        </button>
-
-        <button class="filter-btn" data-category="Kamarbandh">
-          Kamarbandh
         </button>
 
         <button class="filter-btn" data-category="Payal">
@@ -666,10 +642,6 @@
 
         <button class="filter-btn" data-category="Chain">
           Chain
-        </button>
-
-        <button class="filter-btn" data-category="Tanmaniya">
-          Tanmaniya
         </button>
 
         <button class="filter-btn" data-category="Loket">
@@ -1246,6 +1218,9 @@ Please share more details about this product.`;
         allProducts.filter(
           function(product) {
 
+            const removedCategories = ["Finger Ring","Adjustable Ring","Kada","Bangles","Bajuband","Kamarbandh","Tanmaniya"];
+            const storedCategory = String(product.category || "").trim().toLowerCase();
+            if (removedCategories.some(category => category.toLowerCase() === storedCategory)) return false;
 
             const name =
               String(
