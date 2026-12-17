@@ -1375,6 +1375,9 @@ Please share more details about this product.`;
             product.image ||
             "logo.jpg";
 
+          const isSoldOut =
+            product.soldOut === true;
+
 
           /*
             CREATE CARD
@@ -1388,6 +1391,8 @@ Please share more details about this product.`;
 
           card.className =
             "card";
+
+          card.style.position = "relative";
 
 
           /*
@@ -1413,6 +1418,8 @@ Please share more details about this product.`;
 
 
           card.innerHTML = `
+
+            ${isSoldOut ? '<span class="sold-out-badge" style="position:absolute;top:12px;left:12px;z-index:3;padding:8px 12px;background:#8b1e1e;color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;border-radius:4px;">OUT OF STOCK</span>' : ''}
 
             <img
               src="${escapeHTML(image)}"
@@ -1464,8 +1471,10 @@ Please share more details about this product.`;
               <button
                 type="button"
                 class="product-order-btn"
+                ${isSoldOut ? "disabled" : ""}
+                style="${isSoldOut ? "opacity:.55;cursor:not-allowed;" : ""}"
               >
-                💬 WhatsApp Order
+                ${isSoldOut ? "Out of Stock" : "💬 WhatsApp Order"}
               </button>
 
             </div>
@@ -1483,16 +1492,18 @@ Please share more details about this product.`;
             );
 
 
-          button.addEventListener(
-            "click",
-            function() {
+          if (!isSoldOut) {
+            button.addEventListener(
+              "click",
+              function() {
 
-              orderProduct(
-                product
-              );
+                orderProduct(
+                  product
+                );
 
-            }
-          );
+              }
+            );
+          }
 
 
           productsContainer.appendChild(
