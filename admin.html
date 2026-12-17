@@ -669,36 +669,12 @@
           Earrings
         </option>
 
-        <option value="Finger Ring">
-          Finger Ring
-        </option>
-
-        <option value="Adjustable Ring">
-          Adjustable Ring
-        </option>
-
         <option value="Bracelet">
           Bracelet
         </option>
 
-        <option value="Kada">
-          Kada
-        </option>
-
-        <option value="Bangles">
-          Bangles
-        </option>
-
         <option value="Bridal Jewellery Set">
           Bridal Jewellery Set
-        </option>
-
-        <option value="Bajuband">
-          Bajuband
-        </option>
-
-        <option value="Kamarbandh">
-          Kamarbandh
         </option>
 
         <option value="Payal">
@@ -707,10 +683,6 @@
 
         <option value="Chain">
           Chain
-        </option>
-
-        <option value="Tanmaniya">
-          Tanmaniya
         </option>
 
         <option value="Loket">
@@ -885,6 +857,14 @@
 
       </div>
 
+
+      <div style="margin:0 0 18px;padding:14px;border:1px solid rgba(231,189,85,.45);border-radius:12px;">
+        <strong style="color:#f3d77b;">Remove discontinued categories from Firebase</strong>
+        <p class="small">આ 7 કેટેગરીના products જ શોધાશે. Preview કર્યા પછી જ કાયમી delete થશે. Product photos GitHubમાંથી delete નહીં થાય.</p>
+        <button id="scanRemovedCategories" type="button">🔎 Find matching products</button>
+        <div id="removedCategoryPreview" class="small" style="margin-top:10px;"></div>
+        <button id="deleteRemovedCategories" type="button" style="display:none;background:#b83b3b;color:#fff;margin-top:10px;">🗑️ Permanently delete these products</button>
+      </div>
 
       <div
         id="productsList"
@@ -2341,6 +2321,12 @@ async function loadProducts() {
       }
     );
 
+    const categoriesToRemove = ["Finger Ring","Adjustable Ring","Kada","Bangles","Bajuband","Kamarbandh","Tanmaniya"];
+    for (let index = products.length - 1; index >= 0; index--) {
+      const category = String(products[index].data.category || "").trim().toLowerCase();
+      if (categoriesToRemove.some(target => target.toLowerCase() === category)) products.splice(index, 1);
+    }
+
 
     products.sort(
       function(a, b) {
@@ -2627,6 +2613,67 @@ async function loadProducts() {
   }
 
 }
+
+
+
+/* =====================================================
+   REMOVE SELECTED CATEGORIES FROM FIREBASE
+   ===================================================== */
+const categoriesToRemove = ["Finger Ring","Adjustable Ring","Kada","Bangles","Bajuband","Kamarbandh","Tanmaniya"];
+let pendingCategoryDelete = [];
+
+document.getElementById("scanRemovedCategories").addEventListener("click", async function() {
+  const preview = document.getElementById("removedCategoryPreview");
+  const deleteButton = document.getElementById("deleteRemovedCategories");
+  this.disabled = true;
+  deleteButton.style.display = "none";
+  preview.textContent = "Firebaseમાંથી products શોધી રહ્યા છીએ...";
+  try {
+    const snapshot = await getDocs(collection(db, "products"));
+    pendingCategoryDelete = snapshot.docs.filter(item => {
+      const category = String(item.data().category || "").trim().toLowerCase();
+      return categoriesToRemove.some(target => target.toLowerCase() === category);
+    });
+    const counts = {};
+    pendingCategoryDelete.forEach(item => {
+      const category = String(item.data().category || "").trim();
+      counts[category] = (counts[category] || 0) + 1;
+    });
+    preview.textContent = pendingCategoryDelete.length
+      ? "મળેલા products: " + pendingCategoryDelete.length + " — " +
+        Object.entries(counts).map(([name,count]) => name + ": " + count).join(", ") +
+        ". ચકાસીને નીચેનું Delete બટન દબાવો."
+      : "આ 7 કેટેગરીમાં કોઈ product મળ્યું નથી.";
+    if (pendingCategoryDelete.length) deleteButton.style.display = "inline-block";
+  } catch (error) {
+    preview.textContent = "શોધવામાં ભૂલ: " + (error.message || "Unknown error");
+  } finally {
+    this.disabled = false;
+  }
+});
+
+document.getElementById("deleteRemovedCategories").addEventListener("click", async function() {
+  if (!pendingCategoryDelete.length) return;
+  const count = pendingCategoryDelete.length;
+  if (!confirm("શું તમે ખરેખર " + count + " products Firebaseમાંથી કાયમી delete કરવા માંગો છો? આ પાછું restore નહીં થાય.")) return;
+  this.disabled = true;
+  const preview = document.getElementById("removedCategoryPreview");
+  let deleted = 0;
+  try {
+    for (const item of pendingCategoryDelete) {
+      await deleteDoc(doc(db, "products", item.id));
+      deleted++;
+    }
+    pendingCategoryDelete = [];
+    preview.textContent = "પૂર્ણ થયું: " + deleted + " products Firebaseમાંથી delete થયા.";
+    this.style.display = "none";
+    await loadProducts();
+  } catch (error) {
+    preview.textContent = deleted + " delete થયા; બાકીના delete કરતી વખતે ભૂલ: " + (error.message || "Unknown error") + ". ફરી Find matching products ચલાવો.";
+  } finally {
+    this.disabled = false;
+  }
+});
 
 
 window.loadProducts =
