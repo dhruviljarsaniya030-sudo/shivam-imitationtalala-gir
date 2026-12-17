@@ -1885,6 +1885,13 @@ async function saveProduct() {
       .trim();
 
 
+  const blockedCategories = ["finger ring","adjustable ring","kada","bangles","bajuband","kamarbandh","tanmaniya"];
+  if (blockedCategories.includes(category.toLowerCase())) {
+    showMessage("productMessage", "આ કેટેગરી હવે બંધ છે. કૃપા કરીને બીજી કેટેગરી પસંદ કરો.", "error");
+    return;
+  }
+
+
   const description =
     document
       .getElementById(
@@ -2620,6 +2627,14 @@ async function loadProducts() {
    REMOVE SELECTED CATEGORIES FROM FIREBASE
    ===================================================== */
 const categoriesToRemove = ["Finger Ring","Adjustable Ring","Kada","Bangles","Bajuband","Kamarbandh","Tanmaniya"];
+const blockedCategoryValues = new Set(categoriesToRemove.map(name => name.toLowerCase()));
+
+// Safety filter: remove discontinued categories from every Admin dropdown.
+document.querySelectorAll("select option").forEach(option => {
+  const value = String(option.value || option.textContent || "").trim().toLowerCase();
+  if (blockedCategoryValues.has(value)) option.remove();
+});
+
 let pendingCategoryDelete = [];
 
 document.getElementById("scanRemovedCategories").addEventListener("click", async function() {
